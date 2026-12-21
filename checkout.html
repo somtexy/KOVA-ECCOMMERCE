@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout · KOVA</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="kova.css"></head><body>
+<main class="wrap section" id="checkout-main"><span class="eyebrow">Secure checkout</span><h2>Checkout</h2>
+<div class="steps"><div class="step on">1 · Your details</div><div class="step on">2 · Payment method</div><div class="step">3 · Confirmation</div></div>
+<div class="layout"><form class="box" id="checkout-form" novalidate><h3 style="margin-top:0">Delivery details</h3>
+<div class="field"><label>Full name</label><input name="name" autocomplete="name" placeholder="Your full name"><div class="err"></div></div>
+<div class="cols"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" placeholder="you@example.com"><div class="err"></div></div>
+<div class="field"><label>Phone</label><input name="phone" type="tel" autocomplete="tel" placeholder="+234 …"><div class="err"></div></div></div>
+<div class="field"><label>Delivery address</label><input name="address" autocomplete="street-address" placeholder="Street, area"><div class="err"></div></div>
+<div class="cols"><div class="field"><label>City</label><input name="city" placeholder="City"><div class="err"></div></div>
+<div class="field"><label>State</label><input name="state" placeholder="State"></div></div>
+<h3>Payment method</h3><div id="payopts"></div>
+<button class="btn" id="place-order" type="submit" style="width:100%;justify-content:center">Place order</button>
+<p style="color:var(--muted);font-size:.88rem;text-align:center">No payment is taken until a provider is connected. Orders are saved as <b>pending payment</b>.</p></form>
+<aside class="box"><h3 style="margin-top:0">Order summary</h3><div id="co-items"></div><div id="co-summary"></div></aside></div></main><script src="kova.js"></script><script>mountChrome("Shop");
+let method='paystack';
+const opts=[['paystack',ICON.card,'Paystack','Pay by card, bank or USSD through Paystack. '+(KOVA_CONFIG.paystackPublicKey?'':'Not connected yet — add your public key in kova.js.')],
+['bank',ICON.bank,'Bank transfer','Transfer to KOVA bank account and send your receipt with the order reference. '+(KOVA_CONFIG.bank.accountNumber?KOVA_CONFIG.bank.bankName+' · '+KOVA_CONFIG.bank.accountName+' · '+KOVA_CONFIG.bank.accountNumber:'Bank details to be configured in kova.js.')],
+['stripe',ICON.card,'Stripe','International card payment through Stripe. '+(KOVA_CONFIG.stripePublishableKey?'':'Not connected yet — add your publishable key in kova.js.')]];
+function renderOpts(){document.getElementById('payopts').innerHTML=opts.map(o=>`<div class="payopt ${method===o[0]?'sel':''}" onclick="method='${o[0]}';renderOpts()"><b>${o[1]} ${o[2]}</b><p>${o[3]}</p></div>`).join('')}
+renderOpts();
+const L=Cart.lines();document.getElementById('co-items').innerHTML=L.length?L.map(lineHTML).join(''):'<p>Your bag is empty. <a href="shop.html" style="color:var(--brand2);font-weight:700">Shop now</a></p>';
+document.getElementById('co-summary').innerHTML=summaryHTML();
+document.getElementById('checkout-form').addEventListener('submit',e=>{e.preventDefault();placeOrder(method)});</script></body></html>
